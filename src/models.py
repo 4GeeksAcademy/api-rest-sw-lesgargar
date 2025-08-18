@@ -36,7 +36,15 @@ class Planet(db.Model):
 
     characters: Mapped[List["Character"]] = relationship(
         back_populates="origin_planet")
-    favorite_planets: Mapped[List["FavoritePlanet"]] = relationship(back_populates="planet")
+    favorite_planets: Mapped[List["FavoritePlanet"]
+                             ] = relationship(back_populates="planet")
+
+    def serialize_planet(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "description": self.description
+        }
 
 
 class Character(db.Model):
@@ -48,6 +56,14 @@ class Character(db.Model):
     planet_id: Mapped[int] = mapped_column(
         ForeignKey("planets.id"), nullable=False)
     origin_planet: Mapped["Planet"] = relationship(back_populates="characters")
+
+    def serialize_character(self):
+        return {
+            "id": self.id,
+            "name": self.name,
+            "about": self.about,
+            "origin_planet": self.origin_planet
+        }
 
 
 class FavoritePlanet(db.Model):
@@ -61,8 +77,12 @@ class FavoritePlanet(db.Model):
 
     user: Mapped["User"] = relationship(
         back_populates="favorite_planets")  # relacion con el usuario
-    planet: Mapped["Planet"] = relationship()  # relacion del planet
-
+    planet: Mapped["Planet"] = relationship("favorite_planet ")  # relacion del planet
+    
+    def serialize_fav_planet(self):
+        return{
+            "id":self.id
+        }
 
 class FavoriteCharacter(db.Model):
     __tablename__ = "favorite_characters"
@@ -74,5 +94,3 @@ class FavoriteCharacter(db.Model):
 
     user: Mapped["User"] = relationship(back_populates="favorite_characters")
     character: Mapped["Character"] = relationship()
-
-
